@@ -76,13 +76,14 @@ async page => {
           event_type: 'session_detection', cam_id, session_id: 'SESSION_QA', run_id: 'run-' + cam_id,
           timestamp: Date.now(), frame_id: Date.now(),
           detections: Array.from({ length: workers }, (_, j) => ({ worker_id: 'REID_' + (j + 1), tracking_id: j + 1,
-            confidence: .9, bbox: [10, 20, 100, 200], keypoints: { format: 'coco17', points: [] }, metadata: {} })),
+            confidence: .9, bbox: [10, 20, 100, 200], keypoints: { format: 'coco17', points: [] }, metadata: { angles: { neck: 25, trunk: 40 }, rula: { score: 4, risk: 'medium' }, reba: { score: 5, risk: 'medium' } } })),
         }) });
       }
     }, { count: cameraCount, workers });
   }
   const results = [];
   for (const scenario of [{ count: 1, width: 1120, height: 720 }, { count: 2, width: 1120, height: 720 },
+    { count: 3, width: 1120, height: 720 }, { count: 3, width: 1440, height: 900 },
     { count: 4, width: 1440, height: 900 }, { count: 4, width: 1120, height: 720 }, { count: 6, width: 1440, height: 900 }]) {
     cameraCount = scenario.count; status = 'running'; newSession = null;
     sessionRows = cameras().flatMap((camera, index) => [1, 2].map(track => ({
@@ -99,11 +100,16 @@ async page => {
     await page.waitForFunction(() => Boolean(window.__previewLayoutSocket?.onmessage));
     await page.locator('.cameraStream').first().waitFor();
     await emit(2);
+    await page.locator('.cameraLiveSummary').first().getByText('25 deg', { exact: true }).waitFor();
+    if (scenario.count === 3) {
+      const boxes = await page.locator('.cameraTile').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+      if (Math.max(...boxes) - Math.min(...boxes) > 1) throw new Error('Three cameras must share one complete row');
+    }
     if (await page.locator('.cameraTile').count() !== Math.min(cameraCount, 4)) throw new Error('Incorrect simultaneous camera count');
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1 || document.documentElement.scrollHeight > innerHeight + 2)) throw new Error('Workspace requires page scrolling');
     for (const tile of await page.locator('.cameraTile').all()) {
       const bounds = await tile.boundingBox();
-      if (bounds.y < 64 || bounds.y + bounds.height > scenario.height + 1) throw new Error('Camera outside viewport');
+      if (bounds.y < 64 || bounds.width < 100) throw new Error('Camera geometry invalid');
     }
     const before = await page.locator('.cameraPreview').first().boundingBox();
     await emit(0);

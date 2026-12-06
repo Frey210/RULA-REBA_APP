@@ -3,11 +3,13 @@
   display: flex;
 }
 
-.topBar {
+.topBar.MuiAppBar-root {
   border-bottom: 1px solid #dde2e4;
   color: #13212b;
-  background: rgba(255, 255, 255, 0.96);
+  background: #ffffff;
 }
+.topBar .MuiToolbar-root { gap: 10px; }
+.connectionLabel { color: #526571; }
 
 .drawerHeader {
   padding: 18px 20px 16px;
@@ -523,7 +525,7 @@
   max-width: 100%;
 }
 
-.wallWorkspace { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; min-height: 0; gap: 12px; }
+.wallWorkspace { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; min-height: 0; gap: 12px; container-type: size; }
 .wallWorkspace[data-inspector="true"] { grid-template-columns: minmax(0, 1fr) minmax(300px, 340px); }
 .cameraWall {
   display: grid;
@@ -536,11 +538,14 @@
 }
 
 .cameraWall[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
-.cameraWall[data-count="3"],
+.cameraWall[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; }
 .cameraWall[data-count="4"] { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.cameraWall[data-count="1"], .cameraWall[data-count="2"] { align-content: start; }
+.cameraWall[data-count="3"] .cameraTile { align-self: start; }
 .cameraTile {
   display: grid;
-  grid-template-rows: 52px minmax(0, 1fr);
+  grid-template-rows: 52px auto auto;
+  align-self: start;
   min-width: 0;
   min-height: 0;
   border: 1px solid #cdd7dd;
@@ -556,8 +561,18 @@
 .cameraTileHeader > .MuiChip-root,
 .cameraTileHeader > .MuiIconButton-root { flex-shrink: 0; }
 .cameraTileHeader .MuiChip-root { font-size: 11px; height: 22px; }
-.cameraTile .livePreview { height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
-.cameraTile .cameraPreview { height: 100%; aspect-ratio: auto; }
+.cameraTile .livePreview { height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 0; }
+.cameraTile .cameraPreview { height: 100%; aspect-ratio: 16 / 9; }
+.cameraWall[data-count="1"] .cameraTile { width: min(100%, 1120px, max(360px, calc((100cqh - 194px) * 16 / 9))); justify-self: center; }
+.cameraWall { overflow: auto; align-items: start; }
+.cameraLiveSummary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; padding: 12px; border-top: 1px solid #dde2e4; }
+.liveMeasure { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.liveMeasure span { font-size: 12px; color: #526571; }
+.liveMeasure strong { font-size: 18px; line-height: 24px; font-variant-numeric: tabular-nums; color: #172d38; }
+.liveMeasureStatus { grid-column: 1 / -1; border-top: 1px solid #eef1f2; padding-top: 6px; }
+.cameraWall[data-count="3"] .cameraTileHeader { flex-wrap: wrap; min-height: 76px; }
+.cameraWall[data-count="3"] .cameraTile { grid-template-rows: 76px auto auto; }
+.cameraWall[data-count="3"] .cameraTileIdentity { flex-basis: 100%; }
 .cameraTile .cameraStream { border-radius: 0; }
 .cameraPaused,
 .cameraWallEmpty { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; min-height: 0; }

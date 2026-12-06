@@ -11,3 +11,4 @@ if ($LASTEXITCODE -ne 0) { throw 'Could not build the offline Pi update bundle.'
 $script = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'update-edge.sh')).Replace("`r`n", "`n")
 [IO.File]::WriteAllText((Join-Path $output 'update-edge.sh'), $script, (New-Object Text.UTF8Encoding $false))
 Copy-Item -LiteralPath (Join-Path $root 'docs\network_setup_0.2.4.md') -Destination $output
+Copy-Item -LiteralPath (Join-Path $root 'docs\handover_0.2.5.md') -Destination $output

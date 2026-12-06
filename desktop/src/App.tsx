@@ -304,13 +304,14 @@ function App() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Box className="appShell">
-        <AppBar position="fixed" elevation={0} className="topBar">
+        <AppBar position="fixed" elevation={0} className="topBar" sx={{ left: drawerWidth, width: `calc(100% - ${drawerWidth}px)` }}>
           <Toolbar>
             <ShieldCheck size={22} color="#0077a8" />
-            <Typography variant="h6" sx={{ ml: 1, flexGrow: 1 }}>
-              ERGoSIGHT
-            </Typography>
-            <StatusChip status={backendStatus} />
+            <Box sx={{ ml: 1, flexGrow: 1 }}>
+              <Typography variant="subtitle2">{navItems.find(item => item.key === activePage)?.label ?? 'ERGoSIGHT'}</Typography>
+              <Typography variant="caption" color="text.secondary">Operator workspace</Typography>
+            </Box>
+            <Typography variant="caption" className="connectionLabel">Local backend</Typography><StatusChip status={backendStatus} />
             <Button color="inherit" startIcon={<LogOut size={18} />} onClick={logout}>
               Logout
             </Button>
@@ -1065,6 +1066,9 @@ function LiveAssessment({
           const ready = camera.status === 'online' && camera.metadata_json.health?.camera_available
           const latest = events.find(event => event.cam_id === camera.cam_id && (!activeSession?.metadata_json.edge_runs?.[camera.cam_id] || event.run_id === activeSession.metadata_json.edge_runs[camera.cam_id]))
           const count = latest && insightIsLive(latest.timestamp, now, connected, sessionRunning) ? latest.detections.length : 0
+          const run = activeSession?.metadata_json.edge_runs?.[camera.cam_id]
+          const snapshots = (insightSnapshots[camera.cam_id] ?? []).filter(row =>
+            (row.session_id === activeSession?.session_code || row.session_id === activeSession?.id) && (!run || row.run_id === run))
           return <Box component="article" className="cameraTile" data-selected={insightsOpen && streamCamera?.cam_id === camera.cam_id} key={camera.id} aria-label={camera.cam_id + ' camera'}>
             <Box className="cameraTileHeader">
               <Box className="cameraTileIdentity"><Typography variant="subtitle2" title={label} noWrap>{label}</Typography>
@@ -1078,6 +1082,7 @@ function LiveAssessment({
               {showStream && camera.status === 'online' ? <CameraPreview cameraId={camera.id} label={camera.cam_id} token={token} fps={streamFps} overlay={showOverlay} />
                 : <Box className="cameraPaused"><Camera size={28} /><Typography variant="body2">{showStream ? 'Device offline' : 'Preview paused'}</Typography></Box>}
             </Box>
+            <CameraLiveSummary snapshots={snapshots} now={now} connected={connected} running={sessionRunning} />
           </Box>
         })}
       </Box> : <Box className="cameraWallEmpty"><Camera size={32} /><Typography>No paired cameras</Typography>
@@ -1128,6 +1133,30 @@ function LiveAssessment({
 
     </Box>
   )
+}
+
+function CameraLiveSummary({ snapshots, now, connected, running }: {
+  snapshots: WorkerInsightSnapshot[]; now: number; connected: boolean; running: boolean
+}) {
+  const live = snapshots.filter(row => insightIsLive(row.timestamp, now, connected, running))
+  const peak = (key: 'rula' | 'reba') => {
+    const values = live.map(row => Number(readRiskScore(row.detection.metadata?.[key]).score)).filter(Number.isFinite)
+    return values.length ? Math.max(...values) : null
+  }
+  const angle = (key: string) => {
+    const values = live.map(row => readAngles(row.detection.metadata?.angles)[key]).filter(Number.isFinite)
+    return values.length ? Math.round(Math.max(...values)) + ' deg' : '--'
+  }
+  return <Box className="cameraLiveSummary" aria-label="Live measurement summary">
+    <Box className="liveMeasure"><span>Recent tracks</span><strong>{live.length}</strong></Box>
+    <Tooltip title="Highest available provisional RULA among recent tracks, not the final reviewed score"><Box className="liveMeasure"><span>Peak RULA</span><strong>{peak('rula') ?? '--'}</strong></Box></Tooltip>
+    <Tooltip title="Highest available provisional REBA among recent tracks, not the final reviewed score"><Box className="liveMeasure"><span>Peak REBA</span><strong>{peak('reba') ?? '--'}</strong></Box></Tooltip>
+    <Tooltip title="Largest available neck angle among recent tracks"><Box className="liveMeasure"><span>Neck</span><strong>{angle('neck')}</strong></Box></Tooltip>
+    <Tooltip title="Largest available trunk angle among recent tracks"><Box className="liveMeasure"><span>Trunk</span><strong>{angle('trunk')}</strong></Box></Tooltip>
+    <Typography className="liveMeasureStatus" variant="caption" color="text.secondary">
+      {!running ? 'Preview only' : !connected ? 'Connection lost' : live.length ? 'Live / provisional' : 'Waiting for valid pose'}
+    </Typography>
+  </Box>
 }
 
 function DetectionInsights({

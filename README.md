@@ -14,7 +14,11 @@ Rebuild both PDFs with `py -3.12 scripts\generate_product_docs.py`.
 
 ## Current Status
 
-Version 0.2.4 includes safe Direct/Location Ethernet mode selection, DHCP client
+Version 0.2.5 adds a complete three-camera row, aspect-correct previews,
+per-camera provisional measurements and a streamlined desktop shell.
+See [handover guide](docs/handover_0.2.5.md).
+
+The release includes safe Direct/Location Ethernet mode selection, DHCP client
 support, authenticated two-way network reconnection and an offline Pi update
 bundle. See [network setup](docs/network_setup_0.2.4.md).
 

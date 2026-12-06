@@ -28,6 +28,7 @@ function createWindow() {
     },
   })
   mainWindow = win
+  win.removeMenu()
   win.on('closed', () => {
     mainWindow = null
   })
