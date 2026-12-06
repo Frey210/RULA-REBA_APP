@@ -52,6 +52,12 @@ not available; verify the checksum in the accompanying delivery directory.
 
 ## Acceptance Still Required
 
+The separate operator manual `ERGoSIGHT-Manual-Operator-0.2.5.pdf` is included
+in the handover ZIP: 29 pages, 18 isolated demonstration UI screenshots,
+clickable contents and bookmarks. It was rendered and visually inspected;
+screenshots do not establish physical camera performance or ergonomic accuracy.
+Documentation was added without rebuilding or changing the installer binary.
+
 This is the handover installation candidate, not a claim of completed production
 certification. No clean second-laptop install/UAC test, real three-camera soak,
 fresh Pi provisioning, physical router-mode/reboot acceptance or reference-score

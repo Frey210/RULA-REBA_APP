@@ -7,7 +7,8 @@ local SQLite storage, and review/reporting services for RULA/REBA assessment.
 
 ## Product Documentation
 
-- [Panduan Pengguna MVP](output/pdf/ERGoSIGHT-Panduan-Pengguna-MVP.pdf)
+- [Manual Operator 0.2.5 - lengkap dengan screenshot](output/pdf/ERGoSIGHT-Manual-Operator-0.2.5.pdf)
+- [Panduan Pengguna MVP awal (arsip)](output/pdf/ERGoSIGHT-Panduan-Pengguna-MVP.pdf)
 - [Dokumen Teknis MVP](output/pdf/ERGoSIGHT-Dokumen-Teknis-MVP.pdf)
 
 Rebuild both PDFs with `py -3.12 scripts\generate_product_docs.py`.

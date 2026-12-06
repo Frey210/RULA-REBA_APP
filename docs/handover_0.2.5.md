@@ -2,6 +2,13 @@
 
 ## Install and Start
 
+The complete Indonesian operator manual is
+`ERGoSIGHT-Manual-Operator-0.2.5.pdf` in the handover ZIP, also available at
+`output/pdf/ERGoSIGHT-Manual-Operator-0.2.5.pdf` in the source repository.
+It covers installation, three network modes, pairing, worker photos, sessions,
+RULA/REBA review, PDF/Excel/ZIP exports and troubleshooting, with 18 labelled
+demonstration screenshots. Demo images and scores are not field-test evidence.
+
 Close older ERGoSIGHT instances. Run `ERGoSIGHT-Setup-0.2.5.exe`, approve UAC,
 then open the installed ERGoSIGHT shortcut. Node/Python/Excel are not required
 on the operator laptop. Existing account, recordings and pairing remain in
