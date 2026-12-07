@@ -146,7 +146,9 @@ def relay_pairing(payload: PairingRelay, current_user: Annotated[User, Depends(g
     except httpx.HTTPStatusError as exc:
         code = exc.response.status_code
         if code == 403:
-            detail = "Camera rejected this backend's credential. Use the original owning backend; do not reset device state."
+            detail = ("Camera is still paired to another laptop/backend profile. Use the original owning backend, "
+                      "or ask your administrator to transfer the camera to this laptop via authenticated SSH. "
+                      "A new pairing code alone cannot transfer ownership. Do not delete the database or device state.")
         elif code == 404:
             detail = "Pairing code was not found or expired. Create a new code and pair again."
         elif code == 409:

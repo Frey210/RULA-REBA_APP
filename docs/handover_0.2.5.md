@@ -2,6 +2,11 @@
 
 ## Install and Start
 
+**Moving a previously paired Pi to a new laptop:** an installer and a new
+pairing code do not migrate ownership credentials. Follow the authenticated
+administrator procedure in [device_handover_transfer.md](device_handover_transfer.md).
+Do not erase state, copy the developer's database, or disable camera authentication.
+
 The complete Indonesian operator manual is
 `ERGoSIGHT-Manual-Operator-0.2.5.pdf` in the handover ZIP, also available at
 `output/pdf/ERGoSIGHT-Manual-Operator-0.2.5.pdf` in the source repository.

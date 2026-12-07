@@ -170,7 +170,7 @@ if __name__ == '__main__':
         assert installer.is_file(), 'Build the 0.2.5 installer handover first.'
         assert hashlib.sha256(installer.read_bytes()).hexdigest() == expected, 'Unexpected installer; verify delivery before packaging.'
         shutil.copy2(OUTPUT, folder / OUTPUT.name)
-        for name in ('handover_0.2.5.md', 'handover_delivery_2026-12-06.md', 'network_setup_0.2.4.md'):
+        for name in ('handover_0.2.5.md', 'handover_delivery_2026-12-06.md', 'network_setup_0.2.4.md', 'device_handover_transfer.md'):
             shutil.copy2(ROOT / 'docs' / name, folder / name)
         files = sorted(path for path in folder.iterdir() if path.is_file() and path.name != 'SHA256SUMS.txt')
         checksums = ''.join(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n' for path in files)
