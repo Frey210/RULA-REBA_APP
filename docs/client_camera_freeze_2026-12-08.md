@@ -1,5 +1,11 @@
 # Client Three-Camera Investigation - 8 December 2026
 
+Follow-up: the operator subsequently replaced CAM_03's USB-C power cable.
+See [post-replacement retest](client_camera_cable_retest_2026-12-08.md) for the
+later successful single-camera and three-camera tests. Findings below describe
+the original failing state; do not treat that earlier disposition as the latest
+device status.
+
 ## Scope and Access
 
 Authorized SSH access to the operator's Windows laptop, with authenticated SSH
