@@ -50,3 +50,21 @@ def test_network_changes_block_other_owners_and_active_sessions(client, recordin
                             ('/network/wifi/connect', {'ssid': 'Factory', 'password': 'testpassword'})]:
         assert client.post(path + suffix, json=payload, headers={'Authorization': 'Bearer ' + create_access_token(owner.id)}).status_code == 409
         assert client.post(path + suffix, json=payload, headers={'Authorization': 'Bearer ' + create_access_token(other.id)}).status_code == 404
+
+
+@pytest.mark.parametrize('mac', ['dc:a6:32:11:22:33', 'ff:ff:ff:ff:ff:ff', 'not-a-mac'])
+def test_authenticated_network_inventory_survives_cable_move(client, recording, db_session, monkeypatch, mac):
+    owner, other, camera, _, _ = recording
+    identity = camera.metadata_json['device_id']
+    def request(method, url, **kwargs):
+        return httpx.Response(200, json={'ethernet': {'mac': mac}}, headers={'x-device-id': identity}, request=httpx.Request(method, url))
+    monkeypatch.setattr('app.services.edge_devices.edge_http.request', request)
+    path = f'/api/v1/camera-nodes/{camera.id}/network/status'
+    assert client.get(path, headers={'Authorization': 'Bearer ' + create_access_token(other.id)}).status_code == 404
+    response = client.get(path, headers={'Authorization': 'Bearer ' + create_access_token(owner.id)})
+    assert response.status_code == 200
+    db_session.refresh(camera)
+    if mac.startswith('dc:'):
+        assert camera.metadata_json['kit_ethernet'] == {'device_id': identity, 'mac': mac}
+    else:
+        assert 'kit_ethernet' not in camera.metadata_json

@@ -1,0 +1,19 @@
+# TEMPLATE ONLY. Wrapper must validate/replace every @...@ token before use.
+# Unknown DISCOVER gets no OFFER; unknown REQUEST can still get NAK.
+[LISTEN_ON]
+@KIT_STATIC_IPV4@
+
+[LOGGING]
+LogLevel=Normal
+
+[HTTP_INTERFACE]
+HTTPServer=0.0.0.0
+
+[GLOBAL_OPTIONS]
+SubnetMask=@KIT_SUBNET_MASK@
+AddressTime=300
+
+[RANGE_SET]
+DHCPRange=@POOL_START@-@POOL_END@
+# One exact six-byte start=end FilterMacRange per paired Pi; 1..31 entries.
+@PAIRED_MAC_FILTERS@

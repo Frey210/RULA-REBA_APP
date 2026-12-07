@@ -1,7 +1,10 @@
+param([string]$ExecutablePath)
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $executable = Join-Path $root 'desktop\installer\win-unpacked\ERGoSIGHT.exe'
+if ($ExecutablePath) { $executable = (Resolve-Path -LiteralPath $ExecutablePath).Path }
+if (Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue) { throw 'Port 8000 is in use; stop the local test backend before smoke testing.' }
 $profile = Join-Path $root 'desktop\installer\smoke-profile'
 $electronRunAsNode = $env:ELECTRON_RUN_AS_NODE
 Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue

@@ -15,16 +15,17 @@ Rebuild both PDFs with `py -3.12 scripts\generate_product_docs.py`.
 
 ## Current Status
 
-Version 0.2.5 adds a complete three-camera row, aspect-correct previews,
-per-camera provisional measurements and a streamlined desktop shell.
-See [handover guide](docs/handover_0.2.5.md).
+Version 0.2.6 adds isolated unmanaged-switch networking with Windows Kit DHCP,
+authenticated camera migration and permanent Pi recovery addresses.
+See [Kit switch setup and recovery](docs/kit_switch_0.2.6.md).
+The previous UI handover is retained in [version 0.2.5](docs/handover_0.2.5.md).
 
 For previously paired cameras handed to a different laptop, see
 [administrator ownership transfer](docs/device_handover_transfer.md).
 
-For an isolated unmanaged switch without a router/DHCP server, follow the
-[step-by-step static Ethernet SSH guide](docs/switch_only_static_setup.md).
-This is an administrator configuration, not an Ethernet mode exposed by 0.2.5.
+For an isolated switch, use the Kit workflow above. The older
+[static Ethernet SSH guide](docs/switch_only_static_setup.md) is an alternative
+administrator configuration, not a step required by Kit mode.
 
 The release includes safe Direct/Location Ethernet mode selection, DHCP client
 support, authenticated two-way network reconnection and an offline Pi update

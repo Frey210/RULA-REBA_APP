@@ -1,4 +1,5 @@
 from typing import Annotated
+import re
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 import httpx
@@ -185,10 +186,29 @@ def camera_network(camera_node_id: str, action: str,
     if action not in {"status", "wifi"}:
         raise HTTPException(404, "Unknown network action")
     camera = owned_camera(db, camera_node_id, current_user.id)
+    identity = (camera.metadata_json or {}).get('device_id')
     try:
-        return edge_request(camera, "GET", f"/network/{action}", timeout=40).json()
+        result = edge_request(camera, "GET", f"/network/{action}", timeout=40).json()
+        if not isinstance(result, dict):
+            raise ValueError('Invalid network response')
     except (httpx.HTTPError, ValueError) as exc:
         raise HTTPException(503, "Cannot reach this device. Run Scan LAN.") from exc
+    ethernet = result.get('ethernet')
+    mac = ethernet.get('mac') if action == 'status' and isinstance(ethernet, dict) else None
+    if isinstance(mac, str) and re.fullmatch(r'(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}', mac) and mac != '00:00:00:00:00:00' and not (int(mac[:2], 16) & 1):
+        # Persist authenticated inventory so a restart during cable migration is recoverable.
+        with device_state_lock:
+            db.refresh(camera)
+            if camera.owner_user_id != current_user.id:
+                raise HTTPException(404, 'Camera node not found')
+            metadata = dict(camera.metadata_json or {})
+            if metadata.get('device_id') != identity:
+                raise HTTPException(409, 'Camera identity changed. Refresh before setting up its network.')
+            inventory = {'device_id': metadata.get('device_id'), 'mac': mac.lower()}
+            if metadata.get('kit_ethernet') != inventory:
+                camera.metadata_json = {**metadata, 'kit_ethernet': inventory}
+                db.commit()
+    return result
 
 
 @router.post("/{camera_node_id}/network/wifi/connect", status_code=202)

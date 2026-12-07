@@ -1,0 +1,6 @@
+# Preserve upstream bytes: provenance hashes include original line endings.
+engine/** -text
+source/** -text
+upstream/** -text
+licenses/** -text
+LICENSE.txt -text

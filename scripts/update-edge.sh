@@ -18,7 +18,7 @@ with httpx.Client(trust_env=False, timeout=5) as client:
 PY
 # Preserve credentials, UUID and the active network configuration.
 umask 077
-backup="$HOME/ergosight-before-024-$(date +%Y%m%d-%H%M%S)"
+backup="$HOME/ergosight-before-update-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$backup"
 cp .env data/edge_state.json "$backup/"
 git diff --quiet HEAD || { printf 'Tracked local changes found; update stopped.\n' >&2; exit 1; }
@@ -27,4 +27,4 @@ git merge --ff-only FETCH_HEAD
 sudo bash systemd/install-network-modes.sh
 sudo systemctl restart ergoquipt-edge-agent
 systemctl is-active ergoquipt-edge-agent
-printf 'Update installed. Active Ethernet mode preserved. Run Scan LAN in desktop 0.2.4.\n'
+printf 'Update installed. Active Ethernet mode preserved. Run Scan LAN or Kit Find in the updated desktop.\n'

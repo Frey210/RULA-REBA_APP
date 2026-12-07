@@ -1,0 +1,17 @@
+# TEMPLATE ONLY. Wrapper must validate/replace every @...@ token before use.
+# No RANGE_SET means no dynamic leases. Unknown REQUEST can still receive NAK.
+[LISTEN_ON]
+@KIT_STATIC_IPV4@
+
+[LOGGING]
+LogLevel=Normal
+
+[HTTP_INTERFACE]
+HTTPServer=0.0.0.0
+
+[GLOBAL_OPTIONS]
+SubnetMask=@KIT_SUBNET_MASK@
+AddressTime=300
+
+# Replace with one [aa:bb:cc:dd:ee:ff] section and IP=... per paired Pi.
+@PAIRED_RESERVATIONS@

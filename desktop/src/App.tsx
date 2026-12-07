@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
+import { KitNetworkPanel } from './KitNetworkPanel'
 import {
   Alert,
   AppBar,
@@ -1761,7 +1762,8 @@ function SettingsPage({
   const [networkMessage, setNetworkMessage] = useState<string | null>(null)
   const [networkError, setNetworkError] = useState(false)
   const [exportingDiagnostics, setExportingDiagnostics] = useState(false)
-  const [ethernetChoice, setEthernetChoice] = useState<'direct' | 'site'>('direct')
+  const [ethernetChoice, setEthernetChoice] = useState<'direct' | 'site' | 'kit' | 'rescue'>('direct')
+  const [directCableConfirmed, setDirectCableConfirmed] = useState(false)
   const isElectron = Boolean(window.ergoquipt)
 
   const recoverDevices = useEffectEvent(async () => {
@@ -1920,7 +1922,9 @@ function SettingsPage({
       if (!node) throw new Error('Pair this camera to your account first.')
       const status = await apiRequest<EdgeNetworkStatus>(`/api/v1/camera-nodes/${node.id}/network/status`, {}, token)
       setNetworkStatus(status)
-      setEthernetChoice(status.ethernet_mode?.mode === 'site' ? 'site' : 'direct')
+      const mode = status.ethernet_mode?.mode
+      setDirectCableConfirmed(false)
+      setEthernetChoice(mode === 'site' || mode === 'kit' || mode === 'rescue' ? mode : 'direct')
       const scan = await apiRequest<{ networks: WifiNetwork[] }>(`/api/v1/camera-nodes/${node.id}/network/wifi`, {}, token)
       setWifiNetworks(scan.networks)
       const connected = scan.networks.find((network) => network.connected)
@@ -1993,6 +1997,11 @@ function SettingsPage({
 
   async function updateEthernet(confirm = false) {
     if (!networkDevice) return
+    if (!confirm && ethernetChoice === 'direct' && !directCableConfirmed) {
+      setNetworkError(true)
+      setNetworkMessage('Disconnect this Pi from the shared switch and confirm a separate direct cable first.')
+      return
+    }
     const node = cameraNodes.find(node => node.cam_id === networkDevice.cam_id)
     if (!node) return
     setNetworkLoading(true)
@@ -2043,6 +2052,9 @@ function SettingsPage({
         </Button>
         <Button onClick={refreshData}>Refresh</Button>
       </Stack>} />
+      <Paper className="panel" elevation={0}>
+        <KitNetworkPanel token={token} cameraNodes={cameraNodes} refreshData={refreshData} />
+      </Paper>
       <Paper className="panel" elevation={0}>
         <Typography variant="h6">Add Edge Camera</Typography>
         <Box className="pairingSteps" sx={{ my: 2 }}>
@@ -2144,13 +2156,16 @@ function SettingsPage({
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
                 <TextField select label="Ethernet mode" value={ethernetChoice} sx={{ flex: 1, minWidth: 0 }}
                   disabled={networkLoading || !networkStatus?.ethernet_mode?.available || networkStatus.ethernet_mode.pending}
-                  onChange={event => setEthernetChoice(event.target.value as 'direct' | 'site')}>
+                  onChange={event => { setEthernetChoice(event.target.value as 'direct' | 'site' | 'kit' | 'rescue'); setDirectCableConfirmed(false) }}>
                   <MenuItem value="direct">Direct to laptop</MenuItem>
                   <MenuItem value="site">Location router / switch (DHCP)</MenuItem>
+                  <MenuItem value="kit" disabled>Kit switch (use Kit setup)</MenuItem>
+                  <MenuItem value="rescue" disabled>Kit recovery</MenuItem>
                 </TextField>
-                <Button variant="outlined" disabled={networkLoading || !networkStatus?.ethernet_mode?.available || networkStatus.ethernet_mode.pending || ethernetChoice === networkStatus.ethernet_mode.mode}
+                <Button variant="outlined" disabled={networkLoading || !networkStatus?.ethernet_mode?.available || networkStatus.ethernet_mode.pending || ethernetChoice === networkStatus.ethernet_mode.mode || (ethernetChoice === 'direct' && !directCableConfirmed)}
                   onClick={() => void updateEthernet()}>Apply mode</Button>
               </Stack>
+              {ethernetChoice === 'direct' && networkStatus?.ethernet_mode?.mode !== 'direct' && <FormControlLabel control={<Checkbox checked={directCableConfirmed} onChange={event => setDirectCableConfirmed(event.target.checked)} />} label="This Pi is disconnected from the shared switch and uses its own direct cable to the laptop." />}
               {networkStatus && !networkStatus.ethernet_mode?.available ? <Alert severity="warning">Update this Pi and install its network-mode helper before changing Ethernet mode.</Alert> : null}
               {networkStatus?.ethernet_mode?.pending ? (
                 <Alert severity="warning" action={<Button color="inherit" size="small" disabled={networkLoading} onClick={() => void updateEthernet(true)}>Keep Ethernet mode</Button>}>

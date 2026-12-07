@@ -4,11 +4,25 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 const { installedEnvironment, backendIsReady } = require('./backend-profile.cjs')
+const { createKitNetwork, assertSender, targetsFor } = require('./kit-network.cjs')
+const { pathToFileURL } = require('node:url')
 
 const isDev = Boolean(process.env.VITE_DEV_SERVER_URL)
 let backendProcess = null
 let backendLogFd = null
 let mainWindow = null
+const kitNetwork = createKitNetwork({ directory: app.isPackaged
+  ? path.join(process.resourcesPath, 'kit-network') : path.resolve(__dirname, '../../dist/kit-network') })
+function kitRequest(event) {
+  assertSender(event, mainWindow, isDev ? process.env.VITE_DEV_SERVER_URL : pathToFileURL(path.join(__dirname, '../dist/index.html')).href)
+}
+ipcMain.handle('kit:status', event => { kitRequest(event); return kitNetwork.status() })
+ipcMain.handle('kit:enable', (event, payload) => { kitRequest(event); return kitNetwork.enable(payload) })
+ipcMain.handle('kit:disable', event => { kitRequest(event); return kitNetwork.disable() })
+ipcMain.handle('kit:discover', async (event, payload) => {
+  kitRequest(event)
+  return scanDevices(targetsFor(await kitNetwork.status(), payload?.camIds))
+})
 
 function createWindow() {
   const win = new BrowserWindow({

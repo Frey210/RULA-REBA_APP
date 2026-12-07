@@ -1,7 +1,7 @@
 {
   "name": "ergosight-desktop",
   "private": true,
-  "version": "0.2.5",
+    "version": "0.2.6",
   "description": "ERGoSIGHT AI-Based Ergonomic Monitoring System",
   "author": "ERGoSIGHT",
   "type": "module",
@@ -14,7 +14,8 @@
     "build": "tsc -b && vite build",
     "build:backend": "powershell -ExecutionPolicy Bypass -File ../scripts/build-backend.ps1",
     "build:edge": "powershell -ExecutionPolicy Bypass -File ../scripts/build-edge-bundle.ps1",
-    "dist:win": "npm run build:edge && npm run build:backend && npm run build && electron-builder --win nsis",
+    "build:kit": "powershell -ExecutionPolicy Bypass -File ../scripts/stage-kit-network.ps1",
+    "dist:win": "npm run build:kit && npm run build:edge && npm run build:backend && npm run build && electron-builder --win nsis",
     "lint": "eslint .",
     "preview": "vite preview"
   },
@@ -58,9 +59,14 @@
       "electron/main.cjs",
       "electron/preload.cjs",
       "electron/backend-profile.cjs",
+      "electron/kit-network.cjs",
       "package.json"
     ],
     "extraResources": [
+      {
+        "from": "../dist/kit-network",
+        "to": "kit-network"
+      },
       {
         "from": "../dist/edge-update",
         "to": "edge-update"

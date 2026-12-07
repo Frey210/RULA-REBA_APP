@@ -45,4 +45,4 @@ class CameraReconnect(BaseModel):
 
 
 class EthernetModeRequest(BaseModel):
-    mode: Literal['direct', 'site']
+    mode: Literal['direct', 'site', 'kit', 'rescue']

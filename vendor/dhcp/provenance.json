@@ -1,0 +1,176 @@
+{
+  "name": "Open DHCP Server",
+  "version": "2.01",
+  "windowsBuild": 1062,
+  "architecture": "AMD64 (PE32+)",
+  "license": "GPL-2.0-or-later; see separate runtime licenses",
+  "acquiredDate": "2026-12-08",
+  "projectUrl": "https://sourceforge.net/projects/dhcpserver/",
+  "unmodifiedUpstream": true,
+  "authenticode": "NotSigned",
+  "sourceCorrespondence": "Published V2.01 source; no bit-for-bit DHCP rebuild claimed. DLLs independently matched to official MinGW release.",
+  "archives": [
+    {
+      "path": "upstream/OpenDHCPServerInstaller64bitV2.01.exe",
+      "bytes": 1823963,
+      "sha256": "0311903a337821df13c85b73c32ede3dcc3a4699eaa3db058e0c5ada10660064",
+      "url": "https://sourceforge.net/projects/dhcpserver/files/Open%20DHCP%20Server%20%28Regular%29/OpenDHCPServerInstaller64bitV2.01.exe/download",
+      "hashBasis": "SourceForge-published SHA-256 and locally verified",
+      "downloadUrl": "https://downloads.sourceforge.net/project/dhcpserver/Open%20DHCP%20Server%20%28Regular%29/OpenDHCPServerInstaller64bitV2.01.exe"
+    },
+    {
+      "path": "upstream/OpenDHCPServerSourceV2.01.zip",
+      "bytes": 34592,
+      "sha256": "7bd0bad8e08b1b75f75286c6f4b0f786fd6e407242d1de603e1d5225d0724389",
+      "url": "https://sourceforge.net/projects/dhcpserver/files/Open%20DHCP%20Server%20%28Regular%29/OpenDHCPServerSourceV2.01.zip/download",
+      "hashBasis": "SourceForge-published SHA-256 and locally verified",
+      "downloadUrl": "https://downloads.sourceforge.net/project/dhcpserver/Open%20DHCP%20Server%20%28Regular%29/OpenDHCPServerSourceV2.01.zip"
+    },
+    {
+      "path": "upstream/src-8.1.0-release-rt_v6-rev0.tar.7z",
+      "bytes": 145527862,
+      "sha256": "edceeb13b3de254c559132e7951968611dad77b83b2e801037c9d20b40cd60ca",
+      "url": "https://sourceforge.net/projects/mingw-w64/files/Toolchain%20sources/Personal%20Builds/mingw-builds/8.1.0/src-8.1.0-release-rt_v6-rev0.tar.7z/download",
+      "hashBasis": "Locally pinned SHA-256 after official HTTPS mirror download; 7zip CRC test passed",
+      "downloadUrl": "https://downloads.sourceforge.net/project/mingw-w64/Toolchain%20sources/Personal%20Builds/mingw-builds/8.1.0/src-8.1.0-release-rt_v6-rev0.tar.7z"
+    },
+    {
+      "path": "upstream/x86_64-8.1.0-release-posix-seh-rt_v6-rev0.7z",
+      "bytes": 49370037,
+      "sha256": "853970527b5de4a55ec8ca4d3fd732c00ae1c69974cc930c82604396d43e79f8",
+      "url": "https://sourceforge.net/projects/mingw-w64/files/Toolchains%20targetting%20Win64/Personal%20Builds/mingw-builds/8.1.0/threads-posix/seh/x86_64-8.1.0-release-posix-seh-rt_v6-rev0.7z/download",
+      "hashBasis": "Locally pinned SHA-256 after official HTTPS mirror download; all three DLLs match DHCP installer byte for byte",
+      "downloadUrl": "https://downloads.sourceforge.net/project/mingw-w64/Toolchains%20targetting%20Win64/Personal%20Builds/mingw-builds/8.1.0/threads-posix/seh/x86_64-8.1.0-release-posix-seh-rt_v6-rev0.7z"
+    }
+  ],
+  "files": [
+    {
+      "path": "engine/libgcc_s_seh-1.dll",
+      "bytes": 76288,
+      "sha256": "438ae82ffd621a2413199155574cc85681f8986f05420b1485aa4be936c3bc0b"
+    },
+    {
+      "path": "engine/libstdc++-6.dll",
+      "bytes": 1417216,
+      "sha256": "72ce15df7c50e8d0ca57701b0b37394942e5348654505fcb993873b515dfd1d0"
+    },
+    {
+      "path": "engine/libwinpthread-1.dll",
+      "bytes": 52224,
+      "sha256": "5bbef249a0d00e2d32c699d0bbe89f714ebeb872b3990a5cbeccb1d89f63e5e8"
+    },
+    {
+      "path": "engine/OpenDHCPServer.exe",
+      "bytes": 250010,
+      "sha256": "1c08686808f5d9a4e95f942f258ed04ca0c79499ad49fe84374fe3fc7b516efd"
+    },
+    {
+      "path": "source/OpenDHCPServer.cpp",
+      "bytes": 148733,
+      "sha256": "67577d6b3754296c544392143ddabec9de03bcf45735d5ed5bf979e6324d6924"
+    },
+    {
+      "path": "source/OpenDHCPServer.h",
+      "bytes": 16830,
+      "sha256": "960eb72cfd26fe2ef5f1c6564b178a40c2942c5a66d411ab081a244da2811976"
+    },
+    {
+      "path": "licenses/gcc/COPYING",
+      "bytes": 18002,
+      "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+    },
+    {
+      "path": "licenses/gcc/COPYING.LIB",
+      "bytes": 26527,
+      "sha256": "a9bdde5616ecdd1e980b44f360600ee8783b1f99b8cc83a2beb163a0a390e861"
+    },
+    {
+      "path": "licenses/gcc/COPYING.RUNTIME",
+      "bytes": 3324,
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+    },
+    {
+      "path": "licenses/gcc/COPYING3",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "licenses/gcc/COPYING3.LIB",
+      "bytes": 7639,
+      "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"
+    },
+    {
+      "path": "licenses/mingw-w64/COPYING",
+      "bytes": 2325,
+      "sha256": "76e1f805bb88f580ccb85c63fb41920602183227b91eb147c73af17c5748e2f5"
+    },
+    {
+      "path": "licenses/mingw-w64/COPYING.MinGW-w64-runtime.txt",
+      "bytes": 10918,
+      "sha256": "36a4857b6557a97baa82762444ffd6a74c7575015595dc26ff02215c299f81f6"
+    },
+    {
+      "path": "licenses/mingw-w64/COPYING.MinGW-w64.txt",
+      "bytes": 5905,
+      "sha256": "f38e6194bd3bfa1b654f118e5acefe0aead437bbe669eee43957ccc65a7127f1"
+    },
+    {
+      "path": "licenses/mingw-w64/ddk-readme.txt",
+      "bytes": 762,
+      "sha256": "fdb6018009cec99085041e4fd1f13db7b82852e9aa73012d0cc7da6449b94f13"
+    },
+    {
+      "path": "licenses/mingw-w64/direct-x-COPYING.lib",
+      "bytes": 26530,
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+    },
+    {
+      "path": "licenses/mingw-w64/direct-x-readme.txt",
+      "bytes": 980,
+      "sha256": "4063e1542e430e38272d63ce51e74c6a8ccc5a816c0a7a1b1719fae6dd099ccc"
+    },
+    {
+      "path": "licenses/mingw-w64/DISCLAIMER",
+      "bytes": 2245,
+      "sha256": "039ed6b4f31bb7fb97e733170b58cc435335352e4745734fcfd113877fdaf340"
+    },
+    {
+      "path": "licenses/mingw-w64/DISCLAIMER.PD",
+      "bytes": 456,
+      "sha256": "8eb04ed0a853e8a6c1f390b02ce52609f5aee9cdadba54869fdf8a9be98ac86c"
+    },
+    {
+      "path": "licenses/winpthreads/COPYING",
+      "bytes": 2883,
+      "sha256": "63263614cdd29f2f93cba85e992f041b31f9fc7b4033692f31269489a8a1b177"
+    },
+    {
+      "path": "LICENSE.txt",
+      "bytes": 18329,
+      "sha256": "2401169351c2933ed94b1de59df1c29944f19ee2aab5ecdaded2893820ea24f7"
+    },
+    {
+      "path": "upstream/README.txt",
+      "bytes": 5069,
+      "sha256": "1fda90156f3dba86b115e847b16e86066d351196677c03d3cd007a6cc5546131"
+    },
+    {
+      "path": "upstream/OpenDHCPServer.ini",
+      "bytes": 17652,
+      "sha256": "0005860c83f82118b59e5ed7be15365a1647b9f4b479dac55fef1708fb15c521"
+    },
+    {
+      "path": "upstream/OpenDHCPServerManual.pdf",
+      "bytes": 1332225,
+      "sha256": "ad1f6e8820677c3efb5e01500f549b80d2ca2ece368265321724300203114b10"
+    },
+    {
+      "path": "upstream/mingw-build-info.txt",
+      "bytes": 49393,
+      "sha256": "2c2e979117e2acb2dc46695c15b6c893a76f4ec6347f3f9d944ceda8687ddc3c"
+    }
+  ],
+  "referenceExtraction": "upstream/toolchain-reference is acquisition-only cache, not runtime or required redistribution content",
+  "extraction": "Python 3.11+ standard library LZMA, pinned Spoon footer/table; no installer execution",
+  "verification": "verify-package.py; no DHCP execution, SCM changes, host networking changes or packet tests"
+}

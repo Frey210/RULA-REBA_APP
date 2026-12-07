@@ -3,6 +3,10 @@ export {}
 declare global {
   interface Window {
     ergoquipt?: {
+      kitNetworkStatus: () => Promise<KitNetworkStatus>
+      enableKitNetwork: (options: { adapterGuid: string; allowedMacs: string[]; isolatedConfirmed: boolean }) => Promise<KitNetworkStatus>
+      disableKitNetwork: () => Promise<KitNetworkStatus>
+      discoverKitDevices: (options: { camIds: string[] }) => Promise<DiscoveredDevice[]>
       discoverDevices: (hostnames?: string[]) => Promise<DiscoveredDevice[]>
       pairDevice: (payload: {
         baseUrl: string
@@ -36,10 +40,27 @@ export type DiscoveredDevice = {
 }
 
 export type NetworkInterfaceStatus = {
+  mac?: string
+  addresses?: string[]
   interface: string
   state: string | null
   connection: string | null
   address: string | null
+}
+
+export type KitNetworkStatus = {
+  available: boolean
+  enabled: boolean
+  requires_restore?: boolean
+  allowed_macs?: string[]
+  service_status: string
+  adapter_guid: string | null
+  server_address: string | null
+  recovery_address: string
+  lease_start?: string | null
+  lease_end?: string | null
+  error?: string | null
+  adapters: { guid: string; name: string; description: string; status: string; ipv4: string[]; gateway: boolean }[]
 }
 
 export type EdgeNetworkStatus = {

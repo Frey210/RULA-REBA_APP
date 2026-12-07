@@ -28,3 +28,5 @@ storage/
 media/
 backend/media/
 RULA-REBA_APP.code-workspace
+vendor/dhcp/upstream/*.7z
+vendor/dhcp/upstream/toolchain-reference/
