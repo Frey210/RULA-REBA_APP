@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import api_router
 from app.api.ws import ws_router
 from app.core.config import settings
+from app.version import APP_VERSION
 
 
 @asynccontextmanager
@@ -40,7 +41,7 @@ async def lifespan(app):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title=settings.app_name, version="0.2.5", lifespan=lifespan)
+    app = FastAPI(title=settings.app_name, version=APP_VERSION, lifespan=lifespan)
 
     app.add_middleware(
         CORSMiddleware,

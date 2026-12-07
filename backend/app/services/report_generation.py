@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
 from app.core.config import settings
+from app.version import APP_VERSION
 from app.models.assessment import Assessment
 from app.models.camera_node import CameraNode
 from app.models.detection import Detection
@@ -126,7 +127,7 @@ def generate_session_pdf_report(db: DbSession, session: Session, current_user: U
             worker = worker_map.get(event.session_worker_id)
             key = worker.worker_id if worker and worker.identity_status == "confirmed" and worker.worker_id else event.session_worker_id
             groups.setdefault(key, []).append(event)
-    manifest = dict(format_version=2, app_version="0.2.5", report_id=report_id, generated_at=_format_dt(now),
+    manifest = dict(format_version=2, app_version=APP_VERSION, report_id=report_id, generated_at=_format_dt(now),
         operator_full_name=current_user.full_name,
         generated_by=current_user.email, session=dict(id=session.id, code=session.session_code,
             status=session.status, notes=session.notes, created_by=session.created_by,

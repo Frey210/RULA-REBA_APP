@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session as DbSession
 
 from app.api.deps import get_current_user
 from app.core.config import settings
+from app.version import APP_VERSION
 from app.db.session import get_db
 from app.models.camera_node import CameraNode
 from app.models.detection import Detection
@@ -35,7 +36,7 @@ def download_diagnostics(current_user: Annotated[User, Depends(get_current_user)
     storage = settings.media_root.resolve()
     while not storage.exists():
         storage = storage.parent
-    data = dict(format_version=1, app_version="0.2.5", generated_at=datetime.now(UTC).isoformat(),
+    data = dict(format_version=1, app_version=APP_VERSION, generated_at=datetime.now(UTC).isoformat(),
         runtime=dict(os=platform.system(), release=platform.release(), python=platform.python_version()),
         storage=dict(database_bytes=db_path.stat().st_size if db_path and db_path.is_file() else None,
                      free_bytes=shutil.disk_usage(storage).free,

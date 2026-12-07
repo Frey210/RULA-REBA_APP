@@ -9,8 +9,9 @@
 - [x] Inventaris MAC terautentikasi disimpan untuk melanjutkan setup setelah restart aplikasi.
 - [x] Upgrade installer mempertahankan layanan Kit; uninstall mengembalikan adapter.
 - [x] Bundle Pi offline, license/source distribusi DHCP dan runtime tersedia bersama installer.
-- [x] Upgrade terpasang pada laptop user: product version 0.2.6.0, DHCP tetap Running.
-- [ ] Verifikasi reboot Windows dan status akhir setelah aplikasi dibuka.
+- [x] Paket awal 0.2.6 terpasang; uji reboot menemukan ketidaksamaan versi backend.
+- [x] Perbaikan 0.2.7: satu konstanta versi backend dan tes kesesuaian API/desktop/metadata.
+- [ ] Verifikasi upgrade 0.2.7 dan startup Windows pada adapter Kit yang sekarang terdeteksi.
 
 Panduan: [Kit Switch 0.2.6](kit_switch_0.2.6.md).
 
@@ -46,7 +47,7 @@ Pengujian aktual:
 
 ## Verifikasi Kode dan Paket
 
-- Backend: 58 tes lolos; edge: 96 tes lolos.
+- Backend: 59 tes termasuk pemeriksaan kesesuaian versi; edge: 96 tes lolos.
 - Node: 8 tes lolos (input elevasi, validasi pengirim IPC, discovery dan rollback errors).
 - PowerShell: parser, CIDR, INI tanpa gateway/DNS, guard pra-mutasi, SID lokal,
   mock restore adapter dan serialisasi array kosong lolos; tes tidak mengubah jaringan.
@@ -54,18 +55,25 @@ Pengujian aktual:
   recovery tidak dikonfirmasi dan Direct recovery eksplisit; viewport 1120/1440.
 - Browser Direct/Location lama tetap lolos; build TypeScript/Vite dan lint lolos.
 - Backend terbungkus: migrasi, auth, PDF/font/logo, Excel, ZIP dan diagnostik lolos.
-- Electron terbungkus: startup backend otomatis lolos dengan profil smoke terpisah.
+- Smoke awal Electron hanya memeriksa health sehingga melewatkan mismatch versi;
+  diperketat dengan pemeriksaan versi API dan proses setelah health siap.
+  Paket 0.2.7 lolos tes startup yang diperketat dengan profil smoke terpisah.
 
-Installer: `desktop/installer/release-0.2.6/ERGoSIGHT-Setup-0.2.6.exe`.
+Installer pengganti: `desktop/installer/release-0.2.7/ERGoSIGHT-Setup-0.2.7.exe`.
 Installer belum ditandatangani Authenticode. Windows dapat menampilkan peringatan
 publisher; verifikasi hash dari rilis tepercaya sebelum menjalankannya.
-SHA256: `33031b952950bbf5e05038b630621261e657c2a95b0d46a9666dcd0eff35c407`.
-Hash salinan installer laptop user telah dicocokkan sebelum instalasi. Backup
+Paket awal 0.2.6 tidak untuk distribusi lanjut. Hash salinan installer awal
+laptop user dicocokkan sebelum instalasi. Backup
 database dan kunci backend tersimpan di `%LOCALAPPDATA%/ERGoSIGHT/backups`.
 
 ## Batas Penerimaan
 
-Belum diuji: reboot Windows penuh, cabut/pasang ulang adapter fisik, laptop bersih,
+Reboot Windows menemukan adapter terkonfigurasi Ethernet 4 tidak hadir; Windows
+hanya mengenali Ethernet 3. Guard menahan DHCP, bukan memilih adapter lain secara
+diam-diam. Konfigurasi sebelum penyesuaian disimpan di ProgramData untuk audit.
+
+Belum diterima final: startup Windows pada adapter yang terdeteksi setelah perbaikan;
+belum diuji: laptop bersih,
 lease expiry panjang, beban satu shift, dan kembali Direct pada perangkat nyata.
 Guard startup terdaftar dan start ulang guard/engine telah diuji, bukan pengganti
 uji reboot Windows. Resume DHCP dapat mengikuti backoff klien; gunakan recovery

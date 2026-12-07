@@ -1,4 +1,4 @@
-# Kit Switch tanpa Router - ERGoSIGHT 0.2.6
+# Kit Switch tanpa Router - ERGoSIGHT 0.2.7
 
 ## Topologi
 
@@ -19,7 +19,8 @@ untuk komunikasi lokal kamera-aplikasi. Mode Kit bukan pengganti router Internet
 
 ## Persiapan Pertama
 
-1. Install `ERGoSIGHT-Setup-0.2.6.exe`, izinkan UAC, buka shortcut terpasang.
+1. Install `ERGoSIGHT-Setup-0.2.7.exe`, izinkan UAC, buka shortcut terpasang.
+   Paket awal 0.2.6 sudah digantikan karena pemeriksaan versi backend gagal.
 2. Pastikan Pi sudah diperbarui dengan helper Kit, dipairing ke akun/backend ini,
    dan tidak ada sesi assessment aktif. Installer menyertakan bundle pembaruan Pi
    di `resources/edge-update`; pembaruan Pi lama tetap pekerjaan administrator.
