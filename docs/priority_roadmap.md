@@ -174,9 +174,11 @@ Exit criteria:
 
 ## Priority 8 - Deployment Hardening
 
-Status: backend packaged and smoke-tested with PDF/ZIP/diagnostics; source can
-explicitly reuse the installed data profile. Installer 0.2.1 built; clean-laptop
-installation/upgrade and hardware acceptance remain open.
+Status: installer 0.2.7 installed on the operator laptop with preserved data/pairing.
+Isolated Kit switch, three-camera 181-second session, recovery without DHCP and
+Windows restart verified. See [delivery evidence](kit_switch_delivery_2026-12-08.md).
+Clean-laptop installation, long-shift operation and wider adapter/driver acceptance
+remain open.
 
 Goal: membuat aplikasi mudah dipakai tanpa terminal.
 

@@ -11,13 +11,16 @@
 - [x] Bundle Pi offline, license/source distribusi DHCP dan runtime tersedia bersama installer.
 - [x] Paket awal 0.2.6 terpasang; uji reboot menemukan ketidaksamaan versi backend.
 - [x] Perbaikan 0.2.7: satu konstanta versi backend dan tes kesesuaian API/desktop/metadata.
-- [ ] Verifikasi upgrade 0.2.7 dan startup Windows pada adapter Kit yang sekarang terdeteksi.
+- [x] Upgrade 0.2.7.0, backend 0.2.7 dan aplikasi terbuka normal dikonfirmasi operator.
+- [x] Reboot Windows setelah penyesuaian adapter: DHCP otomatis Running, ketiga Pi kembali online.
+- [x] Preview JPEG semua Pi, inventaris MAC tersimpan dan tidak ada assessment aktif pada akhir pemeriksaan.
 
 Panduan: [Kit Switch 0.2.6](kit_switch_0.2.6.md).
 
 ## Hasil Perangkat Nyata
 
-Laptop `LAPTOP-TL8QLAQJ`, satu adapter `Ethernet 4`, satu switch unmanaged,
+Laptop `LAPTOP-TL8QLAQJ`, satu switch unmanaged dan satu adapter (awal `Ethernet 4`,
+konfigurasi akhir `Ethernet 3`),
 tanpa router LAN dan tanpa ICS. Wi-Fi/Tailscale laptop tidak diubah.
 
 | Kamera | DHCP saat pengujian | Recovery |
@@ -62,21 +65,33 @@ Pengujian aktual:
 Installer pengganti: `desktop/installer/release-0.2.7/ERGoSIGHT-Setup-0.2.7.exe`.
 Installer belum ditandatangani Authenticode. Windows dapat menampilkan peringatan
 publisher; verifikasi hash dari rilis tepercaya sebelum menjalankannya.
-Paket awal 0.2.6 tidak untuk distribusi lanjut. Hash salinan installer awal
-laptop user dicocokkan sebelum instalasi. Backup
+SHA256 installer 0.2.7:
+`2d202723dfc41d45cae39fada3f95db9978f1e24af82d85cf8e703a65b7997be`.
+Hash diperiksa sebelum instalasi pada laptop user.
+Paket awal 0.2.6 tidak untuk distribusi lanjut. Backup
 database dan kunci backend tersimpan di `%LOCALAPPDATA%/ERGoSIGHT/backups`.
 
 ## Batas Penerimaan
 
 Reboot Windows menemukan adapter terkonfigurasi Ethernet 4 tidak hadir; Windows
 hanya mengenali Ethernet 3. Guard menahan DHCP, bukan memilih adapter lain secara
-diam-diam. Konfigurasi sebelum penyesuaian disimpan di ProgramData untuk audit.
+diam-diam. Setelah konfirmasi operator, Kit diikat ke adapter aktif; konfigurasi
+sebelumnya disimpan di ProgramData untuk audit. Reboot kedua mempertahankan GUID
+`0c3f96d6-5a6e-4604-8e2b-cdde92ca8632`, DHCP otomatis berjalan dan seluruh lease/
+alias Pi dapat diakses sebelum aplikasi dibuka. Jangan mengganti converter/port
+atau menganggap nama adapter sebagai identitas perangkat permanen tanpa setup ulang.
 
-Belum diterima final: startup Windows pada adapter yang terdeteksi setelah perbaikan;
-belum diuji: laptop bersih,
+Verifikasi akhir sesudah reboot dan aplikasi 0.2.7 dibuka:
+
+- CAM_01/CAM_02/CAM_03 online, Kit confirmed, DHCP serta recovery tetap ada.
+- JPEG idle HTTP 200: 28,245 / 28,036 / 35,973 byte pada pemeriksaan tersebut.
+- GET network status menyimpan MAC bersama UUID yang benar ke metadata backend.
+- Tidak ada session preparing/running/stopping; pairing dan riwayat tetap ada.
+
+Belum diuji: laptop bersih,
 lease expiry panjang, beban satu shift, dan kembali Direct pada perangkat nyata.
-Guard startup terdaftar dan start ulang guard/engine telah diuji, bukan pengganti
-uji reboot Windows. Resume DHCP dapat mengikuti backoff klien; gunakan recovery
+Guard startup dan reboot Windows telah diuji pada laptop ini, bukan sertifikasi
+semua driver/adapter Windows. Resume DHCP dapat mengikuti backoff klien; gunakan recovery
 dan Retry Kit DHCP bila diperlukan.
 
 MAC filter bukan autentikasi/packet isolation. Stock engine dapat memberi NAK
