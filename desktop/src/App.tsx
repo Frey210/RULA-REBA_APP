@@ -73,12 +73,15 @@ import type { FormEvent, ReactNode } from 'react'
 import './App.css'
 import ergosightLogo from './assets/ergosight-logo.png'
 import { CameraPreview } from './CameraPreview'
+import type { PreviewStatus } from './CameraPreview'
+import { readStoredTokens, storeTokens, clearAuthentication, subscribeAuthentication } from './authSession'
 import { retainWorkerInsights, insightIsLive } from './liveInsights'
 import type { LiveDetection, LiveDetectionEvent, WorkerInsightSnapshot } from './liveInsights'
 import {
   apiBlob,
   apiRequest,
   liveWebSocketUrl,
+  currentAccessToken,
 } from './api'
 import type {
   AuthTokens,
@@ -100,25 +103,6 @@ import type { DiscoveredDevice, EdgeNetworkStatus, WifiNetwork } from './types'
 const drawerWidth = 248
 const backendUrl = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
 const tokenStorageKey = 'ergoquipt.tokens'
-
-function readStoredTokens(): AuthTokens | null {
-  const raw = localStorage.getItem(tokenStorageKey) ?? sessionStorage.getItem(tokenStorageKey)
-  if (!raw) return null
-  try {
-    return JSON.parse(raw) as AuthTokens
-  } catch {
-    localStorage.removeItem(tokenStorageKey)
-    sessionStorage.removeItem(tokenStorageKey)
-    return null
-  }
-}
-
-function storeTokens(tokens: AuthTokens, persistent: boolean) {
-  localStorage.removeItem(tokenStorageKey)
-  sessionStorage.removeItem(tokenStorageKey)
-  const storage = persistent ? localStorage : sessionStorage
-  storage.setItem(tokenStorageKey, JSON.stringify(tokens))
-}
 
 const navItems = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -188,6 +172,30 @@ function App() {
 
   const token = tokens?.access_token ?? null
 
+  useEffect(() => subscribeAuthentication(next => {
+    setTokens(next)
+    if (!next) { setAuthReady(true); setCameraNodes([]); setSessions([]); setWorkers([]); setError(null) }
+  }), [])
+
+  useEffect(() => {
+    if (!token || !authReady) return
+    const renew = () => { void currentAccessToken(token).catch(() => {}) }
+    const timer = window.setInterval(renew, 30000)
+    window.addEventListener('focus', renew)
+    document.addEventListener('visibilitychange', renew)
+    renew()
+    return () => { clearInterval(timer); window.removeEventListener('focus', renew); document.removeEventListener('visibilitychange', renew) }
+  }, [authReady, token])
+
+  async function refreshBackendStatus() {
+    try {
+      await apiRequest<{ status: string }>('/health')
+      setBackendStatus('online')
+    } catch {
+      setBackendStatus('offline')
+    }
+  }
+
   useEffect(() => {
     void refreshBackendStatus()
   }, [])
@@ -205,6 +213,7 @@ function App() {
       setWorkers(workerRows)
       setError(null)
     } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return
       setError(err instanceof Error ? err.message : 'Failed to load data')
     }
   }, [authReady, token])
@@ -223,29 +232,22 @@ function App() {
   useEffect(() => {
     if (!tokens || authReady) return
     let cancelled = false
+    let retry: ReturnType<typeof setTimeout>
     async function restoreAuthentication() {
       try {
         await apiRequest('/api/v1/auth/me', {}, tokens?.access_token)
         if (!cancelled) setAuthReady(true)
-      } catch {
-        try {
-          const refreshed = await apiRequest<AuthTokens>('/api/v1/auth/refresh', {
-            method: 'POST',
-            body: JSON.stringify({ refresh_token: tokens?.refresh_token }),
-          })
-          if (!cancelled) {
-            storeTokens(refreshed, keepLoggedIn)
-            setTokens(refreshed)
-            setAuthReady(true)
-          }
-        } catch {
-          if (!cancelled) logout()
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Reconnecting to the local backend.')
+          retry = setTimeout(() => void restoreAuthentication(), 3000)
         }
       }
     }
     void restoreAuthentication()
     return () => {
       cancelled = true
+      clearTimeout(retry)
     }
   }, [authReady, keepLoggedIn, tokens])
 
@@ -257,15 +259,6 @@ function App() {
     }
   }, [authReady, token, refreshData])
 
-  async function refreshBackendStatus() {
-    try {
-      await apiRequest<{ status: string }>('/health')
-      setBackendStatus('online')
-    } catch {
-      setBackendStatus('offline')
-    }
-  }
-
   function handleLogin(nextTokens: AuthTokens, persistent: boolean) {
     storeTokens(nextTokens, persistent)
     setKeepLoggedIn(persistent)
@@ -274,8 +267,7 @@ function App() {
   }
 
   function logout() {
-    localStorage.removeItem(tokenStorageKey)
-    sessionStorage.removeItem(tokenStorageKey)
+    clearAuthentication()
     setTokens(null)
     setAuthReady(true)
     setCameraNodes([])
@@ -296,7 +288,7 @@ function App() {
     return (
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <Box className="loginPage"><Box sx={{ width: 280 }}><LinearProgress /></Box></Box>
+        <Box className="loginPage"><Stack spacing={2} sx={{ width: 360, maxWidth: '90vw' }}><LinearProgress />{error && <Alert severity="info">{error}</Alert>}</Stack></Box>
       </ThemeProvider>
     )
   }
@@ -766,6 +758,10 @@ function LiveAssessment({
   const [showStream, setShowStream] = useState(true)
   const [showOverlay, setShowOverlay] = useState(true)
   const [streamFps, setStreamFps] = useState<number | 'auto'>('auto')
+  const [previewStates, setPreviewStates] = useState<Record<string, PreviewStatus>>({})
+  const previewChanged = useCallback((id: string, status: PreviewStatus) => {
+    setPreviewStates(current => current[id] === status ? current : { ...current, [id]: status })
+  }, [])
   const [previewSettingsOpen, setPreviewSettingsOpen] = useState(false)
   const [streamCamId, setStreamCamId] = useState('')
   const [previewCameraChoice, setPreviewCameraChoice] = useState('session')
@@ -825,23 +821,35 @@ function LiveAssessment({
     setFocusedCamId('')
     setInsightsOpen(false)
     setInspectorWorkerId('')
+  }, [sessionCode])
+
+  useEffect(() => {
+    if (!sessionCode) return
     let disposed = false
     let timer: ReturnType<typeof setTimeout>
     let ws: WebSocket
     let attempts = 0
-    function connect() {
-      ws = new WebSocket(liveWebSocketUrl(sessionCode))
-      ws.onopen = () => { ws.send(JSON.stringify({ token })); setConnected(true); attempts = 0 }
-      ws.onclose = () => {
-        setConnected(false)
-        if (!disposed) timer = setTimeout(connect, Math.min(1000 * 2 ** attempts++, 10000))
-      }
-      ws.onmessage = (event) => {
+    async function connect() {
+      try {
+        const access = await currentAccessToken(token)
         if (disposed) return
-        const parsed = JSON.parse(event.data) as LiveDetectionEvent
-        setEvents((current) => [parsed, ...current].slice(0, 50))
-        setInsightSnapshots(current => ({ ...current,
-          [parsed.cam_id]: retainWorkerInsights(current[parsed.cam_id] ?? [], parsed) }))
+        const socket = new WebSocket(liveWebSocketUrl(sessionCode))
+        ws = socket
+        ws.onopen = () => { if (!disposed) { socket.send(JSON.stringify({ token: access })); setConnected(true); attempts = 0 } }
+        ws.onclose = () => {
+          if (disposed) return
+          setConnected(false)
+          timer = setTimeout(connect, Math.min(1000 * 2 ** attempts++, 10000))
+        }
+        ws.onmessage = (event) => {
+          if (disposed) return
+          const parsed = JSON.parse(event.data) as LiveDetectionEvent
+          setEvents((current) => [parsed, ...current].slice(0, 50))
+          setInsightSnapshots(current => ({ ...current,
+            [parsed.cam_id]: retainWorkerInsights(current[parsed.cam_id] ?? [], parsed) }))
+        }
+      } catch {
+        if (!disposed) { setConnected(false); timer = setTimeout(() => void connect(), Math.min(1000 * 2 ** attempts++, 10000)) }
       }
     }
     connect()
@@ -1065,6 +1073,7 @@ function LiveAssessment({
         {visibleCameras.map(camera => {
           const label = String(camera.metadata_json.display_name || camera.cam_id)
           const ready = camera.status === 'online' && camera.metadata_json.health?.camera_available
+          const preview = showStream ? previewStates[camera.id] ?? 'loading' : null
           const latest = events.find(event => event.cam_id === camera.cam_id && (!activeSession?.metadata_json.edge_runs?.[camera.cam_id] || event.run_id === activeSession.metadata_json.edge_runs[camera.cam_id]))
           const count = latest && insightIsLive(latest.timestamp, now, connected, sessionRunning) ? latest.detections.length : 0
           const run = activeSession?.metadata_json.edge_runs?.[camera.cam_id]
@@ -1074,13 +1083,13 @@ function LiveAssessment({
             <Box className="cameraTileHeader">
               <Box className="cameraTileIdentity"><Typography variant="subtitle2" title={label} noWrap>{label}</Typography>
                 <Typography variant="caption" color="text.secondary">{camera.cam_id} / {count} visible</Typography></Box>
-              <Chip size="small" label={ready ? 'Ready' : camera.status === 'online' ? 'No camera' : 'Offline'} color={ready ? 'success' : 'default'} />
+              <Chip size="small" label={preview === 'reconnecting' ? 'Reconnecting' : preview === 'loading' ? 'Connecting' : preview === 'offline' ? 'Offline' : ready ? 'Ready' : preview === 'live' ? 'Preview ready' : camera.status === 'online' ? 'No camera' : 'Offline'} color={preview === 'live' || (!preview && ready) ? 'success' : 'default'} />
               <Tooltip title="Assign workers"><span><IconButton disabled={!sessionCameraIds.includes(camera.cam_id)} aria-label={'Assign workers for ' + camera.cam_id} aria-controls="camera-worker-inspector" aria-expanded={insightsOpen && streamCamera?.cam_id === camera.cam_id} onClick={() => inspectCamera(camera.cam_id)}><UserRound size={18} /></IconButton></span></Tooltip>
               <Tooltip title={focusedCamera ? 'Show all cameras' : 'Focus camera'}><IconButton aria-label={(focusedCamera ? 'Show all cameras from ' : 'Focus camera ') + camera.cam_id}
                 onClick={() => { setFocusedCamId(focusedCamera ? '' : camera.cam_id); if (insightsOpen) setStreamCamId(camera.cam_id) }}>{focusedCamera ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</IconButton></Tooltip>
             </Box>
             <Box className="livePreview">
-              {showStream && camera.status === 'online' ? <CameraPreview cameraId={camera.id} label={camera.cam_id} token={token} fps={streamFps} overlay={showOverlay} />
+              {showStream ? <CameraPreview cameraId={camera.id} label={camera.cam_id} token={token} fps={streamFps} overlay={showOverlay} onStatusChange={previewChanged} />
                 : <Box className="cameraPaused"><Camera size={28} /><Typography variant="body2">{showStream ? 'Device offline' : 'Preview paused'}</Typography></Box>}
             </Box>
             <CameraLiveSummary snapshots={snapshots} now={now} connected={connected} running={sessionRunning} />

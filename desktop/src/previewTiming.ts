@@ -8,5 +8,5 @@ export function previewInterval(interval: number, duplicate: boolean): number {
 }
 
 export function previewDelay(interval: number, elapsed: number, failures: number): number {
-  return failures ? Math.min(1000 * 2 ** Math.min(failures - 1, 4), 10000) : Math.max(10, interval - elapsed)
+  return failures ? Math.min(1000 * 2 ** Math.min(failures - 1, 4), 4000) : Math.max(10, interval - elapsed)
 }

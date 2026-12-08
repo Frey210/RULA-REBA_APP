@@ -34,7 +34,7 @@ async page => {
     if (method === 'OPTIONS') return route.fulfill({ status: 204, headers });
     if (path.endsWith('/frame')) {
       const id = path.split('/')[4];
-      if (id === frameFailure) return route.fulfill({ status: 503, headers, json: { detail: 'Camera unavailable' } });
+      if (id === frameFailure || (cameraCount === 6 && id === 'camera-6')) return route.fulfill({ status: 503, headers, json: { detail: 'Camera unavailable' } });
       requests[id] = (requests[id] || 0) + 1;
       frame++;
       return route.fulfill({ headers, contentType: 'image/svg+xml',
@@ -127,7 +127,7 @@ async page => {
   await page.getByRole('button', { name: 'Next cameras', exact: true }).click();
   await page.locator('article[aria-label="CAM_05 camera"]').waitFor();
   if (await page.locator('.cameraTile').count() !== 2) throw new Error('Camera pagination failed');
-  await page.getByText('Device offline', { exact: true }).waitFor();
+  await page.getByText('Camera connection lost', { exact: true }).waitFor();
   await page.waitForTimeout(200);
   const hiddenRequests = [1, 2, 3, 4].map(id => requests['camera-' + id] || 0);
   await page.waitForTimeout(400);

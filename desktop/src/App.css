@@ -275,6 +275,12 @@
 
 .fullEvidence { display: block; width: 100%; max-height: 75vh; object-fit: contain; }
 .cameraPreview { position: relative; width: 100%; min-width: 0; aspect-ratio: 16 / 9; overflow: hidden; }
+.previewConnectionOverlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; background: rgba(10,18,23,0.42); color: #fff; }
+.previewConnectionMessage { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 100%; text-align: center; padding: 8px; background: rgba(10,18,23,0.88); border-radius: 6px; overflow-wrap: anywhere; }
+.previewFps { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.8); color: #fff; padding: 2px 8px; font-size: 12px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .previewConnectionMessage .MuiCircularProgress-root, .previewConnectionMessage .MuiCircularProgress-circle { animation: none !important; }
+}
 .cameraPreview > .cameraStream,
 .cameraPreview > .snapshotPlaceholder { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 

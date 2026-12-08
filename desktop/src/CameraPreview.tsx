@@ -1,75 +1,102 @@
-import { useEffect, useState } from 'react'
-import { Alert, Box, Typography } from '@mui/material'
-import { Camera } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Box, CircularProgress, Typography } from '@mui/material'
+import { Camera, WifiOff } from 'lucide-react'
 import { apiBlob } from './api'
 import { previewDelay, previewInterval, sameFrame } from './previewTiming'
 
-export function CameraPreview({ cameraId, label, token, fps, overlay }: {
+export type PreviewStatus = 'loading' | 'live' | 'reconnecting' | 'offline'
+type Frame = { cameraId: string; url: string }
+export function CameraPreview({ cameraId, label, token, fps, overlay, onStatusChange }: {
   cameraId: string; label: string; token: string; fps: number | 'auto'; overlay: boolean
+  onStatusChange?: (id: string, status: PreviewStatus) => void
 }) {
-  const [url, setUrl] = useState<string | null>(null)
-  const [error, setError] = useState('')
+  const [frame, setFrame] = useState<Frame | null>(null)
   const [actualFps, setActualFps] = useState(0)
+  const [status, setStatus] = useState<PreviewStatus>('loading')
+  const [staleSeconds, setStaleSeconds] = useState(0)
+  const freshness = useRef({ cameraId, started: 0, received: 0 })
+  const displayed = frame?.cameraId === cameraId ? frame : null
+  useEffect(() => { onStatusChange?.(cameraId, status) }, [cameraId, status, onStatusChange])
+  useEffect(() => () => { if (frame) URL.revokeObjectURL(frame.url) }, [frame])
   useEffect(() => {
+    if (!freshness.current.started || freshness.current.cameraId !== cameraId) freshness.current = { cameraId, started: performance.now(), received: 0 }
     let disposed = false
     let timer: ReturnType<typeof setTimeout>
     let request: AbortController | null = null
     let failures = 0
     let interval = 125
     let previous: Uint8Array | null = null
-    let displayed = 0
+    let counted = 0
     let measuredAt = performance.now()
+    const tick = () => {
+      const age = performance.now() - (freshness.current.received || freshness.current.started)
+      setStaleSeconds(Math.floor(age / 1000))
+      setStatus(age >= 15000 ? 'offline' : age >= 1200 ? (freshness.current.received ? 'reconnecting' : 'loading') : freshness.current.received ? 'live' : 'loading')
+    }
+    const clock = setInterval(tick, 250)
+    tick()
     async function nextFrame() {
       const startedAt = performance.now()
-      request = new AbortController()
-      const timeout = setTimeout(() => request?.abort(), 2500)
+      const controller = new AbortController()
+      request = controller
+      const timeout = setTimeout(() => controller.abort(), 2500)
+      let candidate: string | null = null
       try {
-        const blob = await apiBlob(`/api/v1/camera-nodes/${cameraId}/frame?overlay=${overlay}`, token, request.signal)
+        const blob = await apiBlob(`/api/v1/camera-nodes/${cameraId}/frame?overlay=${overlay}`, token, controller.signal)
         const bytes = new Uint8Array(await blob.arrayBuffer())
         const duplicate = sameFrame(previous, bytes)
         if (fps === 'auto') interval = previewInterval(interval, duplicate)
+        if (!duplicate) {
+          candidate = URL.createObjectURL(blob)
+          const image = new Image()
+          image.src = candidate
+          await image.decode()
+        }
         if (!disposed) {
-          if (!duplicate) {
+          if (candidate) {
             previous = bytes
-            setUrl(URL.createObjectURL(blob))
-            displayed += 1
+            setFrame({ cameraId, url: candidate })
+            candidate = null
+            counted += 1
           }
-          setError('')
+          freshness.current.received = performance.now()
           failures = 0
+          tick()
           const now = performance.now()
           if (now - measuredAt >= 1000) {
-            setActualFps(displayed * 1000 / (now - measuredAt))
+            setActualFps(counted * 1000 / (now - measuredAt))
             measuredAt = now
-            displayed = 0
+            counted = 0
           }
         }
       } catch {
         failures += 1
-        if (!disposed) {
-          setUrl(null)
-          previous = null
-          setActualFps(0)
-          setError('Camera unavailable. Check the USB camera and device connection, or run Scan LAN.')
-        }
+        if (!disposed) tick()
       } finally {
+        if (candidate) URL.revokeObjectURL(candidate)
         clearTimeout(timeout)
         if (!disposed) timer = setTimeout(() => void nextFrame(),
           previewDelay(fps === 'auto' ? interval : 1000 / fps, performance.now() - startedAt, failures))
       }
     }
     void nextFrame()
-    return () => { disposed = true; clearTimeout(timer); request?.abort() }
+    return () => { disposed = true; clearInterval(clock); clearTimeout(timer); request?.abort() }
   }, [cameraId, token, fps, overlay])
-  useEffect(() => () => { if (url) URL.revokeObjectURL(url) }, [url])
-  return <Box className="cameraPreview" role="group" aria-label={`${label} live camera`}>
-    {url ? <img className="cameraStream" src={url} alt={`${label} live camera`} /> : (
-      <Box className="snapshotPlaceholder"><Camera size={32} /><Typography>Waiting for camera</Typography></Box>
+  const waiting = status !== 'live'
+  return <Box className="cameraPreview" role="group" aria-label={`${label} live camera`} data-status={status} aria-busy={waiting}>
+    {displayed ? <img className="cameraStream" src={displayed.url} alt={`${label}${waiting ? ' - last received frame' : ' live camera'}`} /> : (
+      <Box className="snapshotPlaceholder"><Camera size={32} /><Typography>Connecting to camera</Typography></Box>
     )}
-    {url && !error ? <Typography component="span" sx={{ position: 'absolute', top: 8, right: 8,
-      bgcolor: 'rgba(0,0,0,0.8)', color: '#fff', px: 1, py: 0.25, fontSize: 12, borderRadius: 1 }}>
+    {waiting && <Box className="previewConnectionOverlay">
+      <Box className="previewConnectionMessage" role="status" aria-live="polite">
+        {status === 'offline' ? <WifiOff size={26} /> : <CircularProgress size={28} color="inherit" aria-label="Reconnecting camera" />}
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>{status === 'offline' ? 'Camera connection lost' : displayed ? 'Reconnecting preview' : 'Connecting to camera'}</Typography>
+        {displayed && <Typography variant="caption" aria-hidden="true">Last frame {staleSeconds}s ago - not live</Typography>}
+        {status === 'offline' && <Typography variant="caption">Check connection and power. Retrying automatically.</Typography>}
+      </Box>
+    </Box>}
+    {!waiting && displayed && <Typography component="span" className="previewFps">
       {fps === 'auto' ? 'Auto' : 'Preview'} / {actualFps.toFixed(1)} FPS
-    </Typography> : null}
-    {error ? <Alert severity="warning" role="status" sx={{ position: 'absolute', bottom: 12, left: 12, right: 12,
-      maxHeight: 'calc(100% - 24px)', overflowY: 'auto', fontSize: 12 }}>{error}</Alert> : null}
+    </Typography>}
   </Box>
 }

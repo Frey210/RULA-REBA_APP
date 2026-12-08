@@ -29,6 +29,7 @@ async page => {
     if (path.endsWith('/frame')) {
       const id = path.split('/')[4];
       frames[id] = (frames[id] || 0) + 1;
+      if (id === 'camera-1') return route.fulfill({ status: 503, headers, json: { detail: 'Camera unavailable' } });
       return route.fulfill({ headers, contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#16484b"/><text x="20" y="180" fill="white" font-size="28">${id}</text></svg>` });
     }
     let data;
@@ -80,8 +81,10 @@ async page => {
   if (await page.locator('.cameraTile').count() !== 3) throw new Error('All paired cameras missing');
   await choose('Session cameras');
   await page.getByRole('article', { name: 'CAM_01 camera', exact: true }).waitFor();
-  await page.getByText('Device offline', { exact: true }).waitFor();
-  if (frames['camera-1']) throw new Error('Offline camera was polled');
+  await page.getByText('Camera connection lost', { exact: true }).waitFor();
+  const offlineRequests = frames['camera-1'];
+  await page.waitForTimeout(400);
+  if (frames['camera-1'] - offlineRequests > 1) throw new Error('Offline camera retries are not paced');
   await choose('Camera 3 (CAM_03)');
   await page.getByRole('button', { name: 'New session', exact: true }).click();
   const dialog = page.getByRole('dialog');

@@ -1,10 +1,8 @@
+import { authenticatedFetch, freshAccessToken, assertResponseSession } from './authSession'
+export type { AuthTokens } from './authSession'
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
 
-export type AuthTokens = {
-  access_token: string
-  refresh_token: string
-  token_type: string
-}
+export const currentAccessToken = (token: string) => freshAccessToken(API_BASE_URL, token)
 
 export type CameraNode = {
   id: string
@@ -296,10 +294,10 @@ export async function apiRequest<T>(
 
   let response: Response
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await authenticatedFetch(API_BASE_URL, path, {
       ...options,
       headers,
-    })
+    }, token)
   } catch (err) {
     if (err instanceof TypeError) {
       throw new Error(`Cannot reach backend at ${API_BASE_URL}. Start FastAPI or check CORS/network settings.`, {
@@ -311,6 +309,7 @@ export async function apiRequest<T>(
 
   if (!response.ok) {
     const detailText = await response.text()
+    assertResponseSession(response)
     let message = detailText
     try {
       const parsed = JSON.parse(detailText) as { detail?: unknown }
@@ -331,19 +330,23 @@ export async function apiRequest<T>(
     return undefined as T
   }
 
-  return (await response.json()) as T
+  const result = await response.json() as T
+  assertResponseSession(response)
+  return result
 }
 
 export async function apiBlob(path: string, token: string, signal?: AbortSignal): Promise<Blob> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { Authorization: `Bearer ${token}` },
+  const response = await authenticatedFetch(API_BASE_URL, path, {
     signal,
-  })
+  }, token)
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { detail?: unknown } | null
+    assertResponseSession(response)
     throw new Error(typeof body?.detail === 'string' ? body.detail : 'Download failed. Check the connection and try again.')
   }
-  return response.blob()
+  const blob = await response.blob()
+  assertResponseSession(response)
+  return blob
 }
 
 export function liveWebSocketUrl(sessionId: string): string {

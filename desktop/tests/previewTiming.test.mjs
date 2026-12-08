@@ -20,5 +20,5 @@ test('request duration counts toward pacing; failures back off without an unboun
   assert.equal(previewDelay(125, 40, 0), 85)
   assert.equal(previewDelay(125, 200, 0), 10)
   assert.equal(previewDelay(125, 10, 1), 1000)
-  assert.equal(previewDelay(125, 10, 10000), 10000)
+  assert.equal(previewDelay(125, 10, 10000), 4000)
 })

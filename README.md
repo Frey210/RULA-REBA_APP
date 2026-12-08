@@ -15,9 +15,11 @@ Rebuild both PDFs with `py -3.12 scripts\generate_product_docs.py`.
 
 ## Current Status
 
-Version 0.2.7 includes isolated unmanaged-switch networking with Windows Kit DHCP,
-authenticated camera migration and permanent Pi recovery addresses, and fixes
-the backend version mismatch in the initial 0.2.6 package.
+Version 0.2.8 retains camera frames with reconnecting feedback during short
+interruptions and renews operator login automatically while the app remains open.
+See [preview/authentication release notes](docs/release_0.2.8.md).
+It retains the isolated-switch Kit DHCP, authenticated migration and Pi recovery
+addresses introduced in 0.2.7.
 See [Kit switch setup and recovery](docs/kit_switch_0.2.6.md).
 The previous UI handover is retained in [version 0.2.5](docs/handover_0.2.5.md).
 

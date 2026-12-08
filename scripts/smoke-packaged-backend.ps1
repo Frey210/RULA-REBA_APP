@@ -48,6 +48,9 @@ try {
     $diagnostics = Invoke-WebRequest "$base/api/v1/diagnostics" -Headers $headers -UseBasicParsing
     if ($diagnostics.Headers['Content-Type'] -notmatch 'application/zip') { throw 'Bundled diagnostics failed.' }
 
+    & node (Join-Path $root 'desktop\tests\authBackend.integration.mjs')
+    if ($LASTEXITCODE) { throw 'Packaged backend auth-renewal integration failed.' }
+
     Write-Output 'Packaged backend migration, authentication, PDF/fonts/logo, Excel, documentation ZIP and diagnostics passed.'
 }
 finally {
